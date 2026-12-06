@@ -1,0 +1,61 @@
+name: Publish versioned milestones
+
+# Publish the five reviewed snapshots only, after a successful main-branch CI run.
+# No source checkout, repository secrets, or credentials beyond the scoped token.
+on:
+  workflow_run:
+    workflows: ["Tests"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openhire-milestone-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'ahmadrastibarzoki/openhire-recruitment-platform' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish fixed milestone commits
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          publish() {
+            local tag="$1" sha="$2" latest="$3" notes="$4"
+            # Ensure the requested commit exists in this repository.
+            test "$(gh api "repos/$GH_REPO/git/commits/$sha" --jq .sha)" = "$sha"
+            # Do not replace existing or unexpected tags/releases.
+            local existing
+            existing="$(gh api "repos/$GH_REPO/git/matching-refs/tags/$tag" --jq ".[] | select(.ref == \"refs/tags/$tag\") | .object.sha")"
+            if [[ -n "$existing" && "$existing" != "$sha" ]]; then
+              echo "Ref mismatch for $tag; refusing to alter it." >&2
+              exit 1
+            fi
+            if gh release view "$tag" --repo "$GH_REPO" >/dev/null 2>&1; then
+              test "$existing" = "$sha"
+              echo "$tag already published at the expected commit."
+            elif [[ -n "$existing" ]]; then
+              gh release create "$tag" --repo "$GH_REPO" --verify-tag --title "OpenHire $tag" --notes "$notes" --latest="$latest"
+            else
+              gh release create "$tag" --repo "$GH_REPO" --target "$sha" --title "OpenHire $tag" --notes "$notes" --latest="$latest"
+            fi
+            test "$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq .object.sha)" = "$sha"
+          }
+          publish v1.0.0 bc4dbbb964bf17f2d8f9460b51a25af617868bb6 false "Standalone recruitment landing page, validated application form and Excel persistence. Local verification: 7 tests passed."
+          publish v2.0.0 0cd291b9bb728e0aef28e4569c78e2618b91b383 false "SQLAlchemy repository and SQLite persistence. Local verification: 8 tests passed."
+          publish v3.0.0 364427e120d6f25e66fce679d775b0fbd83583cc false "Optional PostgreSQL adapter and portable data migration. Local verification: 9 passed, 1 PostgreSQL test skipped."
+          publish v4.0.0 98ffcf3a94b4debdbbcbe5acadd4aee735973f5f false "Authenticated administration dashboard, search, filters, status updates, CSV export and CSRF controls. Local verification: 10 passed, 1 PostgreSQL test skipped."
+          publish v5.0.0 8f867a80cb90bba790ab022823fc4d2524b1b70a true "Authenticated REST API, OpenAPI documentation and architecture handoff. Local verification: 12 passed, 1 PostgreSQL test skipped. Standalone portfolio demonstration; use synthetic data only. Browser visual acceptance not verified."
