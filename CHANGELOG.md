@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.0.0 — Database portability
+- PostgreSQL adapter via SQLAlchemy and optional psycopg driver.
+- Idempotent import of Excel or SQL applications by ID.
+- Dedicated PostgreSQL integration test and CI service. PostgreSQL execution requires a configured test DB.
+
 ## v2.0.0 — SQLite
 - SQLAlchemy repository interface; persistent SQLite database default.
 - Excel adapter retained for migration; SQLite integration test.
