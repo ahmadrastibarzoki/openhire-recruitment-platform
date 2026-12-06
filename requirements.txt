@@ -3,3 +3,4 @@ uvicorn==0.48.0
 Jinja2==3.1.6
 python-multipart==0.0.29
 openpyxl==3.1.5
+SQLAlchemy==2.0.50
