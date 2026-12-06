@@ -10,7 +10,7 @@ from .storage import make_repository
 ROOT = Path(__file__).parent
 
 def create_app(repository=None):
-    app = FastAPI(title="OpenHire", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="OpenHire API", version="5.0.0", description="Independent recruitment demonstration. Synthetic data only.", redoc_url=None)
     repository = repository if repository is not None else make_repository()
     templates = Jinja2Templates(directory=ROOT / "templates")
     app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
@@ -35,6 +35,8 @@ def create_app(repository=None):
 
     from .admin import configure_admin
     configure_admin(app,repository,templates)
+    from .api import api_router
+    app.include_router(api_router(repository))
     return app
 
 app = create_app()

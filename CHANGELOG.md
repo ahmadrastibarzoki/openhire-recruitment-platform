@@ -1,5 +1,11 @@
 # Changelog
 
+## v5.0.0 — REST integration
+- Public job catalog and bearer-protected application create/list/status endpoints.
+- OpenAPI/Swagger documentation, bounded pagination parameters and shared validation.
+- API authorization, invalid input and status transitions tested.
+- No production readiness claim; local demo only.
+
 ## v4.0.0 — Management workspace
 - Password-gated admin, signed session, CSRF protection and disabled-by-default configuration.
 - Search, stage filters, status updates, CSV export and pipeline counts.
