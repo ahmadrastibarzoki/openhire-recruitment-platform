@@ -33,6 +33,8 @@ def create_app(repository=None):
         repository.add(item)
         return templates.TemplateResponse(request,"success.html",{"reference":item.id},status_code=201)
 
+    from .admin import configure_admin
+    configure_admin(app,repository,templates)
     return app
 
 app = create_app()
