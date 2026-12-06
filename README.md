@@ -1,5 +1,7 @@
 # OpenHire — Recruitment Management Platform
 
+[![Tests](https://github.com/ahmadrastibarzoki/openhire-recruitment-platform/actions/workflows/tests.yml/badge.svg)](https://github.com/ahmadrastibarzoki/openhire-recruitment-platform/actions/workflows/tests.yml) · [Versioned releases](https://github.com/ahmadrastibarzoki/openhire-recruitment-platform/releases)
+
 A standalone, versioned software engineering portfolio project: from a simple recruitment form to a database-backed application pipeline and an authenticated REST API. All example roles and records are fictional. **Local demonstration only; use synthetic data.**
 
 ## What it demonstrates
@@ -73,7 +75,7 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-The PostgreSQL integration test skips unless `OPENHIRE_TEST_POSTGRES_URL` is set to a dedicated test database and the driver is installed. CI includes a PostgreSQL service; remote CI execution is not assumed to have passed until observed. See [architecture and limitations](docs/ARCHITECTURE.md), [changelog](CHANGELOG.md), [local validation](docs/VALIDATION.md) and [security policy](SECURITY.md).
+The PostgreSQL integration test skips unless `OPENHIRE_TEST_POSTGRES_URL` is set to a dedicated test database and the driver is installed. CI includes a PostgreSQL service. The published v5.0.0 snapshot passed all 13 tests, including the PostgreSQL integration test, in the [verified CI run](https://github.com/ahmadrastibarzoki/openhire-recruitment-platform/actions/runs/47654091010) on 2026-12-06. See the live badge for subsequent runs. See [architecture and limitations](docs/ARCHITECTURE.md), [changelog](CHANGELOG.md), [local validation](docs/VALIDATION.md) and [security policy](SECURITY.md).
 
 ## License
 
